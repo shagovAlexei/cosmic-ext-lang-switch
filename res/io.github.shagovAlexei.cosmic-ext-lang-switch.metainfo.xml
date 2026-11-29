@@ -63,6 +63,11 @@
     <category>Utility</category>
   </categories>
   <releases>
+    <release version="0.1.5" date="2026-11-29">
+      <description>
+        <p>Caps Lock and Num Lock indicators next to the layout on the panel; each can be turned off in settings.</p>
+      </description>
+    </release>
     <release version="0.1.4" date="2026-10-09">
       <description>
         <p>Settings: a "Support the project" button to donate to the development.</p>

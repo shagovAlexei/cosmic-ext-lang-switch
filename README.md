@@ -11,7 +11,8 @@ Typed `ghbdtn` instead of `привет`? Press **Insert** and the word is retyp
 - **Fix the selected text** — `Alt+Insert`.
 - **Auto-correction while typing** (off by default): a word clearly typed in the wrong layout is fixed when you press Space.
 - Panel indicator of the current layout; click a layout in the popup to switch to it.
-- Caps Lock and Num Lock indicators next to the layout on the panel: `US ⇪`, `US ①`, `US ⇪①`.
+- Caps Lock and Num Lock indicators next to the layout on the panel: `US ⇪`, `US ①`, `US ⇪①`.\
+  ![Caps Lock on](screenshots/locks-caps.png) ![Caps Lock and Num Lock on](screenshots/locks-caps-num.png)
 - Hotkeys are configurable; the hotkey is swallowed and never reaches the application.
 - English and Russian interface.
 

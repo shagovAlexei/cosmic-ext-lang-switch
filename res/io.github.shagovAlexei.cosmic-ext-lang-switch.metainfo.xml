@@ -64,6 +64,11 @@
     <category>Utility</category>
   </categories>
   <releases>
+    <release version="0.1.6" date="2026-11-29">
+      <description>
+        <p>The developer's name is shown in the COSMIC Store.</p>
+      </description>
+    </release>
     <release version="0.1.5" date="2026-11-29">
       <description>
         <p>Caps Lock and Num Lock indicators next to the layout on the panel; each can be turned off in settings.</p>

@@ -24,7 +24,15 @@ pub struct Config {
     pub auto_excluded_apps: Vec<String>,
     /// Words (lowercase, as typed) the user undid: never auto-corrected again.
     pub auto_exceptions: Vec<String>,
+    /// Show `⇪` next to the layout on the panel while Caps Lock is on.
+    pub show_caps_lock: bool,
+    /// Show `①` next to the layout on the panel while Num Lock is on.
+    pub show_num_lock: bool,
 }
+
+/// Bits of the daemon's `Locks` mask: keyboard LED codes `LED_NUML` (0), `LED_CAPSL` (1).
+pub const LOCK_NUM: u32 = 1;
+pub const LOCK_CAPS: u32 = 2;
 
 /// Terminals and code editors: typed Latin there is commands and identifiers.
 pub const DEFAULT_EXCLUDED_APPS: &[&str] = &[
@@ -64,6 +72,8 @@ impl Default for Config {
                 .map(|&a| a.to_owned())
                 .collect(),
             auto_exceptions: Vec::new(),
+            show_caps_lock: true,
+            show_num_lock: true,
         }
     }
 }
@@ -100,6 +110,21 @@ impl Config {
                     Some(prefix) => app_id.starts_with(prefix),
                     None => app_id == pattern,
                 })
+    }
+
+    /// What follows the layout on the panel for the `Locks` mask: `" ⇪①"`, or `""`.
+    #[must_use]
+    pub fn lock_suffix(&self, locks: u32) -> String {
+        let caps = self.show_caps_lock && locks & LOCK_CAPS != 0;
+        let num = self.show_num_lock && locks & LOCK_NUM != 0;
+        if !caps && !num {
+            return String::new();
+        }
+        format!(
+            " {}{}",
+            if caps { "⇪" } else { "" },
+            if num { "①" } else { "" }
+        )
     }
 
     #[must_use]
@@ -195,6 +220,20 @@ mod tests {
         assert!(c.app_excluded("jetbrains-idea"), "prefix pattern");
         assert!(!c.app_excluded("org.telegram.desktop"));
         assert!(!c.app_excluded(""), "unknown app: not excluded");
+    }
+
+    #[test]
+    fn lock_suffix_follows_mask_and_flags() {
+        let mut c = Config::default();
+        assert_eq!(c.lock_suffix(0), "");
+        assert_eq!(c.lock_suffix(LOCK_CAPS), " ⇪");
+        assert_eq!(c.lock_suffix(LOCK_NUM), " ①");
+        assert_eq!(c.lock_suffix(LOCK_CAPS | LOCK_NUM), " ⇪①");
+        c.show_num_lock = false;
+        assert_eq!(c.lock_suffix(LOCK_NUM), "");
+        assert_eq!(c.lock_suffix(LOCK_CAPS | LOCK_NUM), " ⇪");
+        c.show_caps_lock = false;
+        assert_eq!(c.lock_suffix(LOCK_CAPS | LOCK_NUM), "");
     }
 
     #[test]

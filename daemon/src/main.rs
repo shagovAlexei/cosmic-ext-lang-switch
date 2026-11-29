@@ -58,7 +58,8 @@ async fn check() -> i32 {
         bad += i32::from(!ok);
     };
     let (tx, _rx) = mpsc::unbounded_channel();
-    let n = input::spawn_new_devices(&Arc::new(Mutex::new(HashSet::new())), &tx, false);
+    let (ltx, _lrx) = watch::channel(0);
+    let n = input::spawn_new_devices(&Arc::new(Mutex::new(HashSet::new())), &tx, &ltx, false);
     line(
         "input",
         n > 0,
@@ -198,6 +199,7 @@ async fn try_publish(conn: &zbus::Connection, f: impl FnOnce(&mut Service)) -> z
     let mut s = iface.get_mut().await;
     f(&mut s);
     s.layouts_changed(iface.signal_emitter()).await?;
+    s.locks_changed(iface.signal_emitter()).await?;
     s.current_layout_changed(iface.signal_emitter()).await
 }
 
@@ -246,7 +248,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .inspect_err(|e| log::error!("uinput: {e}"))
         .ok();
     let grab = keyboard.is_some();
-    let devices = input::spawn_new_devices(&seen, &key_tx, grab);
+    let (locks_tx, mut locks_rx) = watch::channel(0);
+    let devices = input::spawn_new_devices(&seen, &key_tx, &locks_tx, grab);
     let (group_tx, mut group_rx) = watch::channel(0);
     let (app_tx, mut app_rx) = mpsc::unbounded_channel();
     let wl = wayland::Wayland::connect(group_tx, app_tx)
@@ -292,6 +295,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         current: *group_rx.borrow(),
         status: status.into(),
         layout: layout.clone(),
+        locks: *locks_rx.borrow_and_update(),
     };
     conn.object_server().at(PATH, service).await?;
 
@@ -340,6 +344,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 engine.on_group(g);
                 publish(&conn, |s| s.current = g).await;
             }
+            Ok(()) = locks_rx.changed() => {
+                let l = *locks_rx.borrow_and_update();
+                publish(&conn, |s| s.locks = l).await;
+            }
             Some(()) = cfg_rx.recv() => {
                 config = load_config();
                 layouts = tables::describe(&comp_xkb());
@@ -375,7 +383,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 engine.auto.app_excluded = true;
                 log::info!("session locked: buffer cleared, auto-correction suspended");
             }
-            _ = rescan.tick() => { input::spawn_new_devices(&seen, &key_tx, grab); }
+            _ = rescan.tick() => { input::spawn_new_devices(&seen, &key_tx, &locks_tx, grab); }
         }
     }
 }

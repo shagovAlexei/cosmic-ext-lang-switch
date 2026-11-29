@@ -36,6 +36,8 @@ pub enum Message {
     Record(Slot),
     Key(Key, Modifiers),
     SetAbortOnUnknown(bool),
+    SetShowCapsLock(bool),
+    SetShowNumLock(bool),
     SetLanguage(usize),
     Reset(Slot),
     Tab(widget::segmented_button::Entity),
@@ -361,6 +363,12 @@ impl Application for SettingsApp {
             Message::SetAbortOnUnknown(on) => {
                 daemon::save(|h| self.config.set_abort_on_unknown(h, on));
             }
+            Message::SetShowCapsLock(on) => {
+                daemon::save(|h| self.config.set_show_caps_lock(h, on));
+            }
+            Message::SetShowNumLock(on) => {
+                daemon::save(|h| self.config.set_show_num_lock(h, on));
+            }
             Message::SetLanguage(i) => {
                 // The config watch applies it (here and in the panel).
                 daemon::save(|h| self.config.set_language(h, LANGUAGES[i].into()));
@@ -441,6 +449,14 @@ impl Application for SettingsApp {
             .add(settings::item(
                 fl!("abort-on-unknown"),
                 widget::toggler(self.config.abort_on_unknown).on_toggle(Message::SetAbortOnUnknown),
+            ))
+            .add(settings::item(
+                fl!("show-caps-lock"),
+                widget::toggler(self.config.show_caps_lock).on_toggle(Message::SetShowCapsLock),
+            ))
+            .add(settings::item(
+                fl!("show-num-lock"),
+                widget::toggler(self.config.show_num_lock).on_toggle(Message::SetShowNumLock),
             ));
         // Green dot when the service works, red with the reason otherwise.
         let theme = cosmic::theme::active();

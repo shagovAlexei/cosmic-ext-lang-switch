@@ -11,6 +11,7 @@ Typed `ghbdtn` instead of `привет`? Press **Insert** and the word is retyp
 - **Fix the selected text** — `Alt+Insert`.
 - **Auto-correction while typing** (off by default): a word clearly typed in the wrong layout is fixed when you press Space.
 - Panel indicator of the current layout; click a layout in the popup to switch to it.
+- Caps Lock and Num Lock indicators next to the layout on the panel: `US ⇪`, `US ①`, `US ⇪①`.
 - Hotkeys are configurable; the hotkey is swallowed and never reaches the application.
 - English and Russian interface.
 
@@ -25,6 +26,7 @@ Open them from the gear button in the popup, or run `cosmic-ext-lang-switch --se
 ![Settings: auto-correction](screenshots/settings-auto.png)
 
 - **Hotkeys** — click a hotkey and press the new combination; ↶ restores the default.
+- **Show Caps Lock / Num Lock on the panel** — turn off a glyph you don't need (e.g. Num Lock that is always on).
 - **Skip fixing a selection with characters no layout can type** — by default such characters (emoji) are dropped from a fixed selection; with this on, the selection is left alone.
 - **Auto-correction** — excluded apps (terminals, code editors and password prompts by default) and words you asked it not to fix.
 - **Status** — green when the background service works; red with the reason otherwise.

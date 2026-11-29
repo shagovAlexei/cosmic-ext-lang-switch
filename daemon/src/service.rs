@@ -9,6 +9,8 @@ pub struct Service {
     pub status: String,
     pub layout: Option<Arc<Wayland>>,
     pub pause: tokio::sync::mpsc::UnboundedSender<bool>,
+    /// Lock LEDs: `lsc::config::LOCK_NUM | LOCK_CAPS`.
+    pub locks: u32,
 }
 
 #[zbus::interface(name = "io.github.shagovAlexei.CosmicExtLangSwitch")]
@@ -30,6 +32,10 @@ impl Service {
     #[zbus(property)]
     fn current_layout(&self) -> u32 {
         self.current
+    }
+    #[zbus(property)]
+    fn locks(&self) -> u32 {
+        self.locks
     }
     #[zbus(property)]
     fn status(&self) -> String {

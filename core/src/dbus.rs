@@ -17,6 +17,9 @@ pub trait LangSwitch {
     fn layouts(&self) -> zbus::Result<Vec<(String, String, String)>>;
     #[zbus(property)]
     fn current_layout(&self) -> zbus::Result<u32>;
+    /// Lock LEDs that are on: `config::LOCK_NUM | config::LOCK_CAPS`.
+    #[zbus(property)]
+    fn locks(&self) -> zbus::Result<u32>;
     #[zbus(property)]
     fn status(&self) -> zbus::Result<String>;
 }

@@ -41,7 +41,11 @@ pub struct Applet {
 
 impl Applet {
     fn refresh_label(&mut self) {
-        self.daemon.label().clone_into(&mut self.label);
+        self.label = format!(
+            "{}{}",
+            self.daemon.label(),
+            self.config.lock_suffix(self.daemon.locks)
+        );
     }
 }
 

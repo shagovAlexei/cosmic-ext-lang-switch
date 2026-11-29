@@ -13,6 +13,8 @@ pub struct Daemon {
     /// (panel label, xkb layout code, description) per layout group.
     pub layouts: Vec<(String, String, String)>,
     pub current: u32,
+    /// Lock LEDs that are on (`lsc::config::LOCK_*`); 0 from a daemon without them.
+    pub locks: u32,
     /// Empty when the daemon isn't on the bus.
     pub status: String,
 }
@@ -42,17 +44,20 @@ async fn watch(out: &mut Sender<Daemon>) -> zbus::Result<()> {
     let p = LangSwitchProxy::new(&conn).await?;
     let mut cur = p.receive_current_layout_changed().await;
     let mut lay = p.receive_layouts_changed().await;
+    let mut locks = p.receive_locks_changed().await;
     let mut owner = p.inner().receive_owner_changed().await?;
     loop {
         let d = Daemon {
             layouts: p.layouts().await?,
             current: p.current_layout().await?,
+            locks: p.locks().await.unwrap_or(0),
             status: p.status().await?,
         };
         let _ = out.send(d).await;
         tokio::select! {
             _ = cur.next() => {}
             _ = lay.next() => {}
+            _ = locks.next() => {}
             o = owner.next() => if o.is_none_or(|o| o.is_none()) { return Ok(()) },
         }
     }

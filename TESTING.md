@@ -27,6 +27,11 @@ The engine (`core/src/engine.rs`) holds all decision logic and is fully unit-tes
 | gedit: select two lines of wrong-layout text, Alt+Insert | both lines converted, line break kept |
 | select text with an emoji, Alt+Insert (toggle off / on) | emoji dropped, rest converted / nothing happens |
 | Caps Lock | LED follows, as before |
+| Caps Lock on / off | panel `EN ⇪` / `EN` at once |
+| Num Lock on, Caps Lock on | panel `EN ⇪①` |
+| settings: turn off "Show Num Lock" | `①` disappears at once; `⇪` still shown |
+| unplug and replug a USB keyboard with Caps Lock on | `⇪` stays (state re-read from the new device) |
+| applet with a daemon from before 0.1.5 | label as before, no glyphs, no error |
 | normal typing, key repeat, media keys | no lag, nothing lost |
 | `kill -9` the daemon | keyboard keeps working (kernel drops the grab) |
 | type a word, click with touchpad elsewhere, Insert | nothing deleted |
